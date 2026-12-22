@@ -4,6 +4,7 @@ import cors from "cors";
 import connectDB from "./lib/db.js";
 import fs from "fs";
 import path from "path";
+import job from "./lib/job.js";
 
 import { clerkMiddleware } from "@clerk/express";
 
@@ -31,4 +32,6 @@ if (fs.existsSync(publicDir)) {
 app.listen(PORT, () => {
   connectDB(); // Call the connectDB function to establish a database connection
   console.log(`Server is running at port ${PORT}`);
+
+  if (process.env.NODE_ENV === "production") job.start();
 });
