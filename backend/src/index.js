@@ -5,6 +5,7 @@ import connectDB from "./lib/db.js";
 import fs from "fs";
 import path from "path";
 import job from "./lib/cron.js";
+import clerkWebhook from "./webhooks/clerk.webhook.js";
 
 import { clerkMiddleware } from "@clerk/express";
 
@@ -13,6 +14,8 @@ const PORT = process.env.PORT || 5000;
 const FRONTEND_URL = process.env.FRONTEND_URL;
 
 const publicDir = path.join(process.cwd(), "public");
+//it is important that you dont parse the webhook event data,it should be in raw format to verify the signature
+app.use("/api/webhooks/clerk",express.raw({ type: "application/json" }),clerkWebhook)
 
 app.use(express.json());
 app.use(cors({ origin: FRONTEND_URL, credentials: true }));
