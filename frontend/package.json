@@ -13,11 +13,17 @@
     "@clerk/react": "^6.22.4",
     "@heroui/react": "^3.2.9",
     "@heroui/styles": "^3.2.9",
+    "@internationalized/date": "^3.12.4",
+    "@react-aria/ssr": "^3.10.1",
+    "@react-aria/utils": "^3.34.1",
     "@tailwindcss/vite": "^4.3.5",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
+    "react-aria": "^3.54.0",
+    "react-aria-components": "^1.23.0",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.8"
+    "react-router-dom": "^7.18.8",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@babel/core": "^7.29.21",
