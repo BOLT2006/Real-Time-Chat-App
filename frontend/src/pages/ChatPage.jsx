@@ -6,6 +6,7 @@ import ChatSidebar from "../components/chat/ChatSidebar";
 import { ChatHeader } from "../components/chat/ChatHeader";
 import { MessageList } from "../components/chat/MessageList";
 import { ChatComposer } from "../components/chat/ChatComposer";
+import { useAuthStore } from "../store/useAuthStore";
 
 function ChatPage() {
   const { frameStyle } = useWallpaper();
@@ -17,21 +18,25 @@ function ChatPage() {
   const unsubscribeFromMessages = useChatStore((state) => state.unsubscribeFromMessages);
 
   const { activeConversation, activeConversationId, isLargeScreen } = useSelectedConversation();
+const socket = useAuthStore((state) => state.socket);
 
-  useEffect(() => {
-    getUsers();
-    getConversations();
-  }, [getConversations, getUsers]);
+useEffect(() => {
+  if (!socket) return;
+  const refresh = () => { getUsers(); getConversations(); };
+  socket.on("usersUpdated", refresh);
+  socket.on("connect", refresh);
+  return () => {
+    socket.off("usersUpdated", refresh);
+    socket.off("connect", refresh);
+  };
+}, [socket, getUsers, getConversations]);
 
-  useEffect(() => {
-    if (!activeConversationId) return;
-
-    getMessages(activeConversationId);
-    subscribeToMessages(activeConversationId);
-
-    // cleanup
-    return () => unsubscribeFromMessages();
-  }, [getMessages, activeConversationId, subscribeToMessages, unsubscribeFromMessages]);
+useEffect(() => {
+  if (!activeConversationId) return;
+  getMessages(activeConversationId);
+  subscribeToMessages(activeConversationId);
+  return () => unsubscribeFromMessages();
+}, [socket, getMessages, activeConversationId, subscribeToMessages, unsubscribeFromMessages]);
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden p-2 sm:p-3 md:p-8" style={frameStyle}>

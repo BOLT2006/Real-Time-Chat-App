@@ -6,7 +6,7 @@ export async function protectRoute(req, res, next) {
     const { userId } = getAuth(req);
 
     if (!userId) {
-      res.staus(401).json({ message: "Unauthorized" });
+      res.status(401).json({ message: "Unauthorized" });
       return;
     }
 

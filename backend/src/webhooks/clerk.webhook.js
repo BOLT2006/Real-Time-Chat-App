@@ -1,6 +1,7 @@
 import express from "express";
 import User from "../models/user.model.js";
 import { verifyWebhook } from "@clerk/backend/webhooks";
+import { io } from "../lib/socket.js";
 
 const router = express.Router();
 
@@ -43,6 +44,8 @@ router.post("/", async (req, res) => {
     if (evt.type === "user.deleted") {
       if (evt.data.id) await User.findOneAndDelete({ clerkId: evt.data.id });
     }
+
+    io.emit("usersUpdated");
 
     res.status(200).json({ received: true });
   } catch (error) {

@@ -66,12 +66,18 @@ export const useChatStore = create(
       },
 
       sendMessage: async (messageData) => {
-        const { selectedUser, messages } = get();
+        const { selectedUser } = get();
         if (!selectedUser) return false;
 
         try {
           const res = await axiosInstance.post(`/messages/send/${selectedUser._id}`, messageData);
-          set({ messages: [...messages, res.data], composerText: "" });
+
+          // Read the latest state, since it may have changed while sending
+          if (get().activeConversationId === selectedUser._id) {
+            set({ messages: [...get().messages, res.data] });
+          }
+
+          set({ composerText: "" });
           get().getConversations();
           return true;
         } catch (error) {
@@ -88,7 +94,7 @@ export const useChatStore = create(
 
         socket.off("newMessage");
         socket.on("newMessage", (newMessage) => {
-          // if im not the receiver don't do anything just return
+          // Ignore messages that aren't from the open chat
           if (String(newMessage.senderId) !== String(userId)) return;
 
           set({ messages: [...get().messages, newMessage] });
